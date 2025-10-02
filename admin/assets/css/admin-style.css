@@ -1,0 +1,491 @@
+/* =================================================================
+   ADMIN PANEL STYLESHEET - WEBSITE RW 7 TEMAS
+   ================================================================= */
+
+/* --- 1. Variabel Warna & Font --- */
+:root {
+    --bg-main: #f4f7fa;
+    --bg-sidebar: #2c3e50;
+    --bg-header: #ffffff;
+    --text-dark: #34495e;
+    --text-light: #ecf0f1;
+    --primary: #3498db;
+    --primary-hover: #2980b9;
+    --success: #27ae60;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+    --border-color: #e1e8ed;
+    --shadow-color: rgba(0, 0, 0, 0.05);
+}
+
+/* --- 2. Reset & Gaya Dasar --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    display: flex;
+    font-size: 16px;
+}
+body.login-body {
+    display: block;
+    background: var(--bg-sidebar);
+}
+a {
+    text-decoration: none;
+    color: var(--primary);
+    transition: color 0.2s ease;
+}
+a:hover {
+    color: var(--primary-hover);
+}
+h1, h2 {
+    color: var(--text-dark);
+}
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.5rem; }
+
+/* --- 3. Layout Utama Admin --- */
+.sidebar {
+    width: 250px;
+    background-color: var(--bg-sidebar);
+    color: var(--text-light);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    transition: left 0.3s ease-in-out;
+}
+.main-wrapper {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: margin-left 0.3s ease-in-out;
+}
+.admin-header {
+    background-color: var(--bg-header);
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+.content {
+    padding: 2rem;
+    flex-grow: 1;
+}
+.admin-footer {
+    padding: 1rem 2rem;
+    background-color: #fff;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    font-size: 0.9rem;
+    color: #888;
+}
+
+/* --- 4. Sidebar --- */
+.sidebar-brand {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #fff;
+}
+.sidebar-menu {
+    list-style: none;
+}
+.sidebar-menu a {
+    display: block;
+    padding: 0.8rem 1rem;
+    color: var(--text-light);
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    transition: background-color 0.2s ease, padding-left 0.2s ease;
+}
+.sidebar-menu a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding-left: 1.2rem;
+}
+.sidebar-menu a.active {
+    background-color: var(--primary);
+    font-weight: 500;
+}
+
+/* --- 5. Header Admin --- */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.logout-btn {
+    background-color: var(--danger);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+}
+.logout-btn:hover {
+    background-color: #c0392b;
+    color: #fff;
+}
+
+/* --- 6. Halaman Login --- */
+.login-container {
+    max-width: 420px;
+    margin: 8% auto;
+    padding: 2.5rem;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+.login-container h2 { margin-bottom: 0.5rem; }
+.login-container p { margin-bottom: 1.5rem; color: #888; }
+
+/* --- 7. Komponen Umum (Tombol, Form, Tabel, dll) --- */
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+/* Tombol, Form, Tabel (tetap sama) */
+.btn { display: inline-block; padding: 0.8rem 1.5rem; background-color: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; transition: background-color 0.2s ease; }
+.btn:hover { background-color: var(--primary-hover); color: #fff; }
+.btn-aksi { padding: 0.4rem 0.8rem; font-size: 0.85rem; margin-right: 0.5rem; border-radius: 4px; color: #fff; }
+.btn-aksi.edit { background-color: var(--success); }
+.btn-aksi.delete { background-color: var(--danger); }
+.form-group { margin-bottom: 1.5rem; }
+label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+input[type="text"], input[type="password"], input[type="email"], textarea, select { width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 1rem; font-family: 'Poppins', sans-serif; }
+textarea { min-height: 150px; }
+.form-group small { color: #888; margin-top: 0.3rem; display: block; }
+table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 5px 15px var(--shadow-color); border-radius: 8px; overflow: hidden; }
+th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+thead { background-color: #f9fafb; }
+th { font-weight: 600; font-size: 0.9rem; text-transform: uppercase; color: #555; }
+tbody tr:hover { background-color: #f9fafb; }
+.status { padding: 0.3rem 0.7rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600; color: #fff; text-transform: capitalize; }
+.status.published, .status.aktif { background-color: var(--success); }
+.status.draft { background-color: var(--warning); }
+.status.nonaktif, .status.tidak { background-color: #7f8c8d; }
+.alert { padding: 1rem; border-radius: 5px; margin-bottom: 1.5rem; }
+.alert.error { background-color: #f8d7da; color: #721c24; }
+.alert.success { background-color: #d4edda; color: #155724; }
+.dashboard-widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-top: 2rem; }
+.widget { background: #fff; padding: 1.5rem; border-radius: 10px; box-shadow: 0 5px 15px var(--shadow-color); display: flex; flex-direction: column; }
+.widget-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.widget-info { flex-grow: 1; }
+.widget-value { display: block; font-size: 2rem; font-weight: 600; }
+.widget-title { color: #888; }
+.widget-link { margin-top: 1rem; font-weight: 500; border-top: 1px solid var(--border-color); padding-top: 1rem; display: block; }
+
+/* --- 8. Gaya Khusus untuk Upload File (SUDAH DIPERBAIKI) --- */
+.file-upload-wrapper {
+    position: relative;
+    width: 100%;
+}
+.file-input {
+    display: none;
+}
+.file-label {
+    display: flex;
+    align-items: center;
+    border: 2px dashed var(--border-color);
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.file-label:hover {
+    background-color: #f0f3f5;
+    border-color: var(--primary);
+}
+.file-button {
+    background-color: var(--primary);
+    color: #fff;
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    margin-right: 12px;
+    white-space: nowrap;
+    font-weight: 500;
+}
+.file-name {
+    color: #888;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* =================================================================
+  STYLES FOR PENGATURAN PAGE
+================================================================= */
+
+/* Penyesuaian untuk fieldset dan legend */
+fieldset {
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+legend {
+    font-weight: 600;
+    font-size: 1.2rem;
+    padding: 0 0.5rem;
+    color: var(--text-dark);
+}
+
+/* Penyesuaian untuk form group */
+.form-group hr {
+    margin: 2rem 0;
+    border: none;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Gaya untuk pratinjau gambar */
+.image-preview {
+    margin-top: 1rem;
+    border: 1px solid var(--border-color);
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: #f9fafb;
+    display: inline-block; /* Agar border mengikuti ukuran gambar */
+}
+
+.image-preview p {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.image-preview img {
+    max-width: 200px;
+    height: auto;
+    border-radius: 6px;
+}
+
+/* --- 10. Gaya Khusus untuk Halaman Pesan Masuk --- */
+
+/* Membuat baris pesan yang belum dibaca menjadi tebal */
+tr.unread-message td {
+    font-weight: 600;
+}
+tr.unread-message td a {
+    font-weight: 400; /* Link di dalamnya tetap normal */
+}
+
+/* Badge untuk status pesan */
+.status-badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+    text-transform: capitalize;
+}
+.status-badge.new {
+    background-color: var(--success); /* Warna hijau */
+}
+.status-badge.read {
+    background-color: #7f8c8d; /* Warna abu-abu */
+}
+
+/* Tombol aksi yang lebih kecil di dalam tabel */
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    color: #fff;
+    background-color: var(--primary);
+}
+.btn-sm:hover {
+    filter: brightness(0.9);
+    color: #fff;
+}
+.btn-sm.danger {
+    background-color: var(--danger);
+}
+.btn-sm.default {
+    background-color: #7f8c8d;
+}
+
+/* --- Gaya untuk Modal (Pop-up) Detail Pesan --- */
+.modal {
+    display: none; /* Disembunyikan secara default */
+    position: fixed;
+    z-index: 2000; /* Tampil di atas segalanya */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.6); /* Latar belakang gelap transparan */
+    display: flex; /* Menggunakan flexbox untuk memusatkan konten */
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: auto;
+    padding: 2rem;
+    border: 1px solid var(--border-color);
+    width: 90%;
+    max-width: 650px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    position: relative;
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.close-button {
+    color: #aaa;
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 2rem;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+}
+.close-button:hover,
+.close-button:focus {
+    color: #333;
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+}
+
+.modal-meta {
+    font-size: 0.9rem;
+    color: #888;
+    margin-bottom: 1.5rem;
+}
+.modal-meta p {
+    margin: 0;
+}
+
+.modal-body {
+    margin: 1.5rem 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    line-height: 1.8;
+    max-height: 40vh; /* Batas tinggi, bisa di-scroll jika pesan panjang */
+    overflow-y: auto;
+}
+
+.modal-footer {
+    margin-top: 1.5rem;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+/* --- 9. Gaya Responsif untuk Admin Panel (BAGIAN BARU) --- */
+.hamburger-menu {
+    display: none;
+    cursor: pointer;
+    padding: 10px;
+}
+.hamburger-menu span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    margin: 5px 0;
+    background-color: var(--text-dark);
+    transition: all 0.3s ease-in-out;
+}
+
+@media (max-width: 992px) {
+    .hamburger-menu {
+        display: block;
+        position: absolute;
+        left: 1rem;
+    }
+    .sidebar {
+        left: -250px; /* Sembunyikan sidebar */
+    }
+    .sidebar.active {
+        left: 0; /* Tampilkan sidebar */
+    }
+    .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+    }
+    .admin-header {
+        justify-content: center;
+        position: relative;
+    }
+    .user-info {
+        margin-left: 50px;
+    }
+}
+
+/* --- Gaya untuk Submenu Collapsible --- */
+.sidebar-menu li.has-submenu > a {
+    position: relative;
+}
+
+/* Membuat panah ke bawah */
+.sidebar-menu li.has-submenu > a::after {
+    content: '▼';
+    font-size: 0.6rem;
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: transform 0.3s ease;
+}
+
+/* Sembunyikan submenu secara default */
+.submenu {
+    list-style: none;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-in-out;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 5px;
+    margin-top: 5px;
+}
+
+.submenu a {
+    padding-left: 2rem !important; /* Beri indentasi */
+    font-size: 0.9rem;
+}
+
+/* Tampilkan submenu saat induknya memiliki kelas 'active' */
+li.has-submenu.active > .submenu {
+    max-height: 500px; /* Atur ketinggian maksimum yang cukup */
+}
+
+/* Putar panah saat submenu aktif */
+li.has-submenu.active > a::after {
+    transform: translateY(-50%) rotate(180deg);
+}
