@@ -13,6 +13,13 @@ if (isset($_SESSION['admin_id'])) {
 require_once '../config/database.php';
 
 $error_message = '';
+$success_message = '';
+
+if (isset($_GET['registered']) && $_GET['registered'] === '1') {
+    $success_message = 'Akun berhasil dibuat. Silakan login.';
+} elseif (isset($_GET['reset']) && $_GET['reset'] === '1') {
+    $success_message = 'Password berhasil direset. Silakan login dengan password baru.';
+}
 
 // Cek apakah form sudah disubmit
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -20,8 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $conn = $database->connect();
     
     // Ambil data dari form
-    $username = $_POST['username'];
-    $password = $_POST['password'];
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
     
     // Cari admin di database berdasarkan username
     try {
@@ -64,8 +71,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <h2>Panel Admin RW 7 Temas</h2>
         <p>Silakan login untuk melanjutkan</p>
         
+        <?php if (!empty($success_message)): ?>
+            <div class="alert success"><?php echo htmlspecialchars($success_message); ?></div>
+        <?php endif; ?>
+
         <?php if (!empty($error_message)): ?>
-            <div class="alert error"><?php echo $error_message; ?></div>
+            <div class="alert error"><?php echo htmlspecialchars($error_message); ?></div>
         <?php endif; ?>
         
         <form action="index.php" method="POST">
@@ -79,6 +90,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             </div>
             <button type="submit" class="btn">Login</button>
         </form>
+
+        <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <a href="lupa_password.php">Lupa password?</a>
+            <a href="register.php">Daftar</a>
+        </div>
     </div>
 
 </body>

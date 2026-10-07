@@ -1,0 +1,23 @@
+# Dependensi
+/vendor/
+node_modules/
+
+# Konfigurasi lokal (jangan di-commit)
+config/local.php
+.env
+
+# Log email (MAIL_DRIVER=log)
+storage/mail.log
+
+# Upload sementara & cache
+/tmp/
+*.cache
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
