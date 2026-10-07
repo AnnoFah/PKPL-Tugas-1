@@ -2,6 +2,7 @@
 require_once 'auth.php';
 require_once '../config/database.php';
 require_once '../config/security.php';
+require_once '../config/validation.php';
 
 $database = new Database();
 $conn = $database->connect();
@@ -45,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kegiatan['urutan_tampilan'] = $urutan_raw;
 
     if ($error === '') {
-        if ($urutan_raw !== '' && (!ctype_digit($urutan_raw) || (int)$urutan_raw < 0)) {
+        if ($urutan_raw !== '' && !is_non_negative_integer($urutan_raw)) {
             $error = "Urutan tampilan harus berupa bilangan bulat tidak negatif.";
         } elseif ($nama_kegiatan === '') {
             $error = "Nama Kegiatan wajib diisi.";

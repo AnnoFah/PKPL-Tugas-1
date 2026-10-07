@@ -2,6 +2,7 @@
 require_once 'auth.php';
 require_once '../config/database.php';
 require_once '../config/security.php';
+require_once '../config/validation.php';
 
 $database = new Database();
 $conn = $database->connect();
@@ -46,20 +47,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Token keamanan tidak valid atau telah kedaluwarsa.";
     }
 
-    // TK-04 & TK-09: Ambil dan trim input
     $id          = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT) ?: null;
-    $nama_usaha  = trim($_POST['nama_usaha'] ?? '');
     $deskripsi   = trim($_POST['deskripsi'] ?? '');
-    $kategori    = trim($_POST['kategori'] ?? '');
-    $pemilik     = trim($_POST['pemilik'] ?? '');
-    $alamat      = trim($_POST['alamat'] ?? '');
-    $kontak      = trim($_POST['kontak'] ?? '');
-    $email       = trim($_POST['email'] ?? '');
-    $status      = in_array($_POST['status'] ?? '', ['aktif', 'nonaktif']) ? $_POST['status'] : 'aktif';
     $gambar_lama = trim($_POST['gambar_lama'] ?? '');
     $nama_gambar = $gambar_lama;
     $uploaded_new = false;
     $upload_dir  = '../assets/images/umkm/';
+
+    // Validasi input via modul validasi Fase 4 (BVA & EP)
+    $file_upload = isset($_FILES['gambar']) ? $_FILES['gambar'] : null;
+    $validation  = validate_umkm_form($_POST, $file_upload);
+
+    if ($error === '' && !$validation['valid']) {
+        $error = $validation['error'];
+    }
+
+    $valid_data = $validation['data'];
+    $nama_usaha = $valid_data['nama_usaha'];
+    $kategori   = $valid_data['kategori'];
+    $pemilik    = $valid_data['pemilik'];
+    $alamat     = $valid_data['alamat'];
+    $kontak     = $valid_data['kontak'];
+    $email      = $valid_data['email'];
+    $status     = $valid_data['status'];
 
     // Pertahankan nilai form jika validasi gagal
     $umkm['id']         = $id;
@@ -73,62 +83,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $umkm['status']     = $status;
     $umkm['gambar']     = $gambar_lama;
 
-    // Logika upload gambar (TK-02, TK-09, BVA & EP)
-    if ($error === '' && isset($_FILES['gambar']) && $_FILES['gambar']['error'] !== UPLOAD_ERR_NO_FILE) {
-        if ($_FILES['gambar']['error'] === UPLOAD_ERR_INI_SIZE || $_FILES['gambar']['error'] === UPLOAD_ERR_FORM_SIZE) {
-            $error = "Ukuran file terlalu besar. Maksimal 2MB.";
-        } elseif ($_FILES['gambar']['error'] === UPLOAD_ERR_OK) {
-            $file_tmp_path = $_FILES['gambar']['tmp_name'];
-            $file_name     = $_FILES['gambar']['name'];
-            $file_size     = $_FILES['gambar']['size'];
-            $file_ext      = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+    // Proses pemindahan file fisik gambar jika lolos validasi BVA/EP
+    if ($error === '' && $file_upload !== null && ($file_upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+        $file_tmp_path = $file_upload['tmp_name'];
+        $file_ext      = strtolower(pathinfo($file_upload['name'], PATHINFO_EXTENSION));
 
-            $allowed_ext   = ['jpg', 'jpeg', 'png'];
-
-            if (!in_array($file_ext, $allowed_ext)) {
-                $error = "Tipe file tidak diizinkan. Hanya JPG, JPEG, dan PNG.";
-            } elseif ($file_size >= 2000000) { // Maksimal 1.999.999 byte (BVA / EP)
-                $error = "Ukuran file terlalu besar. Maksimal 2MB.";
-            } else {
-                // Validasi MIME nyata menggunakan finfo & getimagesize
-                $finfo = new finfo(FILEINFO_MIME_TYPE);
-                $mime  = $finfo->file($file_tmp_path);
-                $allowed_mimes = ['image/jpeg', 'image/png'];
-
-                if (!in_array($mime, $allowed_mimes) || @getimagesize($file_tmp_path) === false) {
-                    $error = "Tipe file tidak diizinkan. Hanya JPG, JPEG, dan PNG.";
-                } else {
-                    if (!is_dir($upload_dir)) {
-                        mkdir($upload_dir, 0755, true);
-                    }
-                    $nama_gambar_baru = uniqid('umkm_', true) . '.' . $file_ext;
-                    $dest_path = $upload_dir . $nama_gambar_baru;
-
-                    if (move_uploaded_file($file_tmp_path, $dest_path)) {
-                        $nama_gambar = $nama_gambar_baru;
-                        $uploaded_new = true;
-                    } else {
-                        $error = "Gagal memindahkan file gambar.";
-                    }
-                }
-            }
-        } else {
-            $error = "Gagal mengunggah file gambar.";
+        if (!is_dir($upload_dir)) {
+            mkdir($upload_dir, 0755, true);
         }
-    }
+        $nama_gambar_baru = uniqid('umkm_', true) . '.' . $file_ext;
+        $dest_path = $upload_dir . $nama_gambar_baru;
 
-    // Validasi field teks server-side (TK-04, TK-09, BVA & EP)
-    if ($error === '') {
-        if ($nama_usaha === '' || $kategori === '') {
-            $error = "Nama Usaha dan Kategori wajib diisi.";
-        } elseif (mb_strlen($nama_usaha, 'UTF-8') > 100) {
-            $error = "Nama Usaha maksimal 100 karakter.";
-        } elseif (!in_array($kategori, $valid_kategori)) {
-            $error = "Kategori tidak valid.";
-        } elseif ($kontak !== '' && mb_strlen($kontak, 'UTF-8') > 20) {
-            $error = "Kontak maksimal 20 karakter.";
-        } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error = "Format email tidak valid.";
+        if (move_uploaded_file($file_tmp_path, $dest_path)) {
+            $nama_gambar = $nama_gambar_baru;
+            $uploaded_new = true;
+        } else {
+            $error = "Gagal memindahkan file gambar.";
         }
     }
 

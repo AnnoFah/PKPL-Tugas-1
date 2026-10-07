@@ -2,6 +2,7 @@
 require_once 'auth.php';
 require_once '../config/database.php';
 require_once '../config/security.php';
+require_once '../config/validation.php';
 
 $database = new Database();
 $conn = $database->connect();
@@ -50,9 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // TCON-42, REQ-017: Validasi numerik tidak negatif
     if ($error === '') {
-        if ($tahun_raw !== '' && (!ctype_digit($tahun_raw) || (int)$tahun_raw < 0)) {
+        if ($tahun_raw !== '' && !is_non_negative_integer($tahun_raw)) {
             $error = "Tahun harus berupa bilangan bulat tidak negatif.";
-        } elseif ($urutan_raw !== '' && (!ctype_digit($urutan_raw) || (int)$urutan_raw < 0)) {
+        } elseif ($urutan_raw !== '' && !is_non_negative_integer($urutan_raw)) {
             $error = "Urutan tampilan harus berupa bilangan bulat tidak negatif.";
         }
     }

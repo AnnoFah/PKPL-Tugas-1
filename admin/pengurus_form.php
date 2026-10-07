@@ -2,6 +2,7 @@
 require_once 'auth.php';
 require_once '../config/database.php';
 require_once '../config/security.php';
+require_once '../config/validation.php';
 
 $database = new Database();
 $conn = $database->connect();
@@ -57,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // TCON-40, REQ-016: Validasi numerik urutan tampilan (bilangan bulat tidak negatif)
     if ($error === '') {
-        if (!ctype_digit($urutan_raw) || (int)$urutan_raw < 0) {
+        if (!is_non_negative_integer($urutan_raw)) {
             $error = "Urutan tampilan harus berupa bilangan bulat tidak negatif.";
         }
     }
