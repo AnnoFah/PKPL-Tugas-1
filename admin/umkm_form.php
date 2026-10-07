@@ -51,6 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $nama_gambar = uniqid('umkm_', true) . '.' . $file_ext;
                 $dest_path = $upload_dir . $nama_gambar;
 
+                if (!is_dir($upload_dir)) {
+                    mkdir($upload_dir, 0755, true);
+                }
+
                 if (move_uploaded_file($file_tmp_path, $dest_path)) {
                     if ($id && !empty($gambar_lama) && file_exists($upload_dir . $gambar_lama)) {
                         unlink($upload_dir . $gambar_lama);

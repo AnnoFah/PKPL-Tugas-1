@@ -42,6 +42,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $new_filename = $setting_name . '_' . uniqid() . '.' . $file_extension;
                 $target_path = $upload_dir . $new_filename;
 
+                if (!is_dir($upload_dir)) {
+                    mkdir($upload_dir, 0755, true);
+                }
+
                 // Pindahkan file ke folder tujuan
                 if (move_uploaded_file($file['tmp_name'], $target_path)) {
                     // Update nama file di database
