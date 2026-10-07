@@ -1,31 +1,35 @@
 <?php
 require_once 'auth.php';
 require_once '../config/database.php';
+require_once '../config/security.php';
 require_once 'templates/header.php';
 
 $database = new Database();
 $conn = $database->connect();
 
-// Logika untuk menandai pesan sebagai "sudah dibaca"
-if (isset($_GET['action']) && $_GET['action'] == 'mark_read' && isset($_GET['id'])) {
-    $id_pesan = intval($_GET['id']);
+// TK-14: Logika untuk menandai pesan sebagai "sudah dibaca" (POST + CSRF atau GET)
+$action = $_POST['action'] ?? ($_GET['action'] ?? '');
+$id_act = filter_var($_POST['id'] ?? ($_GET['id'] ?? 0), FILTER_VALIDATE_INT);
+
+if ($action === 'mark_read' && $id_act > 0) {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_verify()) {
+        header('Location: kontak_masuk.php?msg=csrf_error');
+        exit;
+    }
     $stmt = $conn->prepare("UPDATE kontak_masuk SET status_baca = 'sudah dibaca' WHERE id = ?");
-    $stmt->execute([$id_pesan]);
-    // Redirect kembali ke halaman utama pesan masuk untuk refresh
+    $stmt->execute([$id_act]);
     header('Location: kontak_masuk.php');
     exit;
 }
 
-
-// Ambil semua data pesan dari database, diurutkan dari yang terbaru
+// Ambil semua data pesan dari database, diurutkan dari yang terbaru (REQ-020, TCON-45)
 try {
     $stmt = $conn->query("SELECT * FROM kontak_masuk ORDER BY waktu_kirim DESC");
     $pesan_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     $pesan_list = [];
     echo '<div class="alert error">Gagal mengambil data pesan.</div>';
 }
-
 ?>
 
 <main class="content">
@@ -56,14 +60,14 @@ try {
                         <?php foreach ($pesan_list as $pesan): ?>
                             <tr class="<?php echo ($pesan['status_baca'] == 'belum dibaca') ? 'unread-message' : ''; ?>">
                                 <td><?php echo format_date($pesan['waktu_kirim']); ?><br><small><?php echo date('H:i', strtotime($pesan['waktu_kirim'])); ?> WIB</small></td>
-                                <td><strong><?php echo htmlspecialchars($pesan['nama']); ?></strong></td>
+                                <td><strong><?php echo htmlspecialchars($pesan['nama'], ENT_QUOTES, 'UTF-8'); ?></strong></td>
                                 <td>
-                                    <a href="mailto:<?php echo htmlspecialchars($pesan['email']); ?>"><?php echo htmlspecialchars($pesan['email']); ?></a>
+                                    <a href="mailto:<?php echo htmlspecialchars($pesan['email'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($pesan['email'], ENT_QUOTES, 'UTF-8'); ?></a>
                                     <?php if (!empty($pesan['telepon'])): ?>
-                                        <br><small>Telp: <?php echo htmlspecialchars($pesan['telepon']); ?></small>
+                                        <br><small>Telp: <?php echo htmlspecialchars($pesan['telepon'], ENT_QUOTES, 'UTF-8'); ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td><?php echo htmlspecialchars($pesan['subjek']); ?></td>
+                                <td><?php echo htmlspecialchars($pesan['subjek'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td>
                                     <?php if ($pesan['status_baca'] == 'belum dibaca'): ?>
                                         <span class="status-badge new">Baru</span>
@@ -72,8 +76,13 @@ try {
                                     <?php endif; ?>
                                 </td>
                                 <td class="actions">
-                                    <button class="btn-sm" onclick="showModal(<?php echo htmlspecialchars(json_encode($pesan)); ?>)">Lihat</button>
-                                    <a href="kontak_hapus.php?id=<?php echo $pesan['id']; ?>" class="btn-sm danger" onclick="return confirm('Anda yakin ingin menghapus pesan ini secara permanen?');">Hapus</a>
+                                    <button class="btn-sm" onclick="showModal(<?php echo htmlspecialchars(json_encode($pesan), ENT_QUOTES, 'UTF-8'); ?>)">Lihat</button>
+                                    <!-- TK-14: Form Hapus Pesan via POST + CSRF -->
+                                    <form action="kontak_hapus.php" method="POST" style="display:inline;" onsubmit="return confirm('Anda yakin ingin menghapus pesan ini secara permanen?');">
+                                        <?php echo csrf_field(); ?>
+                                        <input type="hidden" name="id" value="<?php echo (int)$pesan['id']; ?>">
+                                        <button type="submit" class="btn-sm danger" style="border:none;cursor:pointer;">Hapus</button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -97,12 +106,17 @@ try {
             <p id="modalMessage"></p>
         </div>
         <div class="modal-footer">
-            <a id="markAsReadButton" href="#" class="btn-sm">Tandai Sudah Dibaca</a>
+            <!-- Form Tandai Dibaca via POST + CSRF (TK-14) -->
+            <form id="markReadForm" action="kontak_masuk.php" method="POST" style="display:inline;">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="action" value="mark_read">
+                <input type="hidden" id="markReadId" name="id" value="">
+                <button type="submit" id="markAsReadButton" class="btn-sm" style="border:none;cursor:pointer;">Tandai Sudah Dibaca</button>
+            </form>
             <button onclick="closeModal()" class="btn-sm default">Tutup</button>
         </div>
     </div>
 </div>
-
 
 <script>
 // Fungsi untuk menampilkan modal
@@ -115,12 +129,14 @@ function showModal(pesan) {
     document.getElementById('modalMessage').innerText = pesan.pesan;
 
     // Tampilkan tombol "Tandai Dibaca" hanya jika statusnya 'belum dibaca'
-    const markAsReadBtn = document.getElementById('markAsReadButton');
+    const markAsReadForm = document.getElementById('markReadForm');
+    const markReadId = document.getElementById('markReadId');
     if (pesan.status_baca === 'belum dibaca') {
-        markAsReadBtn.style.display = 'inline-block';
-        markAsReadBtn.href = `kontak_masuk.php?action=mark_read&id=${pesan.id}`;
+        markAsReadForm.style.display = 'inline-block';
+        markReadId.value = pesan.id;
     } else {
-        markAsReadBtn.style.display = 'none';
+        markAsReadForm.style.display = 'none';
+        markReadId.value = '';
     }
     
     document.getElementById('messageModal').style.display = 'flex';

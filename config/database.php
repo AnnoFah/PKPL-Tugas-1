@@ -10,34 +10,31 @@
 =================================================================
 */
 
-
-// BAGIAN 1: KONEKSI KE DATABASE
+// BAGIAN 1: KONEKSI KE DATABASE (TK-13)
 class Database {
  
     // --- INFORMASI AKSES DATABASE ---
     private $host = 'localhost';
-    private $db_name = 'rw7_temas'; //nama database
+    private $db_name = 'rw7_temas';
     private $username = 'root';
     private $password = '';
     private $conn;
- 
 
     // --- FUNGSI UNTUK MENGHUBUNGKAN DIRI KE DATABASE ---
+    // TK-13: Melempar PDOException langsung alih-alih echo pesan error.
     public function connect() {
-        $this->conn = null;
-        
-        try {
-            $this->conn = new PDO(
-                "mysql:host=" . $this->host . ";dbname=" . $this->db_name,
-                $this->username,
-                $this->password
-            );
-            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $this->conn->exec("set names utf8");
-        } catch(PDOException $e) {
-            echo "Connection error: " . $e->getMessage();
+        if ($this->conn !== null) {
+            return $this->conn;
         }
-        
+
+        $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=utf8mb4";
+        $options = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ];
+
+        $this->conn = new PDO($dsn, $this->username, $this->password, $options);
         return $this->conn;
     }
 }
@@ -45,7 +42,6 @@ class Database {
 
 //=================================================================
 // BAGIAN 2: FUNGSI-FUNGSI BANTU (HELPERS)
-// Ini adalah "perkakas" kecil yang berguna dan sering dipakai di banyak halaman.
 //=================================================================
 
 /**
@@ -54,31 +50,49 @@ class Database {
 function sanitize_input($data) {
     $data = trim($data);
     $data = stripslashes($data);
-    $data = htmlspecialchars($data);
+    $data = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
     return $data;
 }
 
 /**
- * Mengubah judul menjadi format URL yang rapi (contoh: "ini-judul-berita").
+ * Mengubah judul menjadi format URL yang rapi (slug).
+ * TK-11: trim '-' di tepi dan transliterasi karakter beraksen.
  */
 function generate_slug($string) {
+    if (function_exists('iconv')) {
+        $trans = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $string);
+        if ($trans !== false) {
+            $string = $trans;
+        }
+    }
     $slug = strtolower(trim($string));
-    $slug = preg_replace('/[^a-z0-9-]/', '-', $slug);
-    $slug = preg_replace('/-+/', "-", $slug);
+    $slug = preg_replace('/[^a-z0-9-]+/', '-', $slug);
+    $slug = trim($slug, '-');
     return $slug;
 }
 
 /**
  * Mengubah format tanggal dari database menjadi format Indonesia (contoh: 24 Agustus 2025).
+ * TK-12: Menggunakan DateTime + peta nama bulan Indonesia (tidak bergantung locale).
  */
 function format_date($dateString) {
     if (empty($dateString)) {
         return '';
     }
-    // Mengatur locale ke bahasa Indonesia agar nama bulan menjadi bahasa Indonesia
-    setlocale(LC_TIME, 'id_ID.UTF-8', 'Indonesian_Indonesia.1252', 'indonesian');
-    $timestamp = strtotime($dateString);
-    return strftime('%d %B %Y', $timestamp);
+    try {
+        $dt = new DateTime($dateString);
+        $bulan = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+        $d = (int)$dt->format('j');
+        $m = (int)$dt->format('n');
+        $y = $dt->format('Y');
+        return "{$d} {$bulan[$m]} {$y}";
+    } catch (Throwable $e) {
+        return $dateString;
+    }
 }
 
 /**
@@ -88,14 +102,10 @@ function get_excerpt($text, $limit = 100) {
     if (mb_strlen($text) <= $limit) {
         return $text;
     }
-    // Potong teks sesuai batas limit
     $text = mb_substr($text, 0, $limit);
-    // Cari spasi terakhir untuk menghindari pemotongan kata
     $last_space = mb_strrpos($text, ' ');
     if ($last_space !== false) {
         $text = mb_substr($text, 0, $last_space);
     }
     return $text . '...';
 }
-
-?>

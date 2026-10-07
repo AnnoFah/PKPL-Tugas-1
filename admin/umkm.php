@@ -1,18 +1,17 @@
 <?php
 require_once 'auth.php';
 require_once '../config/database.php';
+require_once '../config/security.php';
 require_once 'templates/header.php';
 
 $database = new Database();
 $conn = $database->connect();
 
 try {
-    // Ambil semua data UMKM, diurutkan berdasarkan nama usaha
     $stmt = $conn->prepare("SELECT id, nama_usaha, kategori, pemilik, status FROM umkm ORDER BY nama_usaha ASC");
     $stmt->execute();
     $umkm_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    echo "Error: " . $e->getMessage();
+} catch (Throwable $e) {
     $umkm_list = [];
 }
 ?>
@@ -41,13 +40,17 @@ try {
             <?php else: ?>
                 <?php foreach ($umkm_list as $umkm): ?>
                 <tr>
-                    <td><?php echo htmlspecialchars($umkm['nama_usaha']); ?></td>
-                    <td><?php echo htmlspecialchars($umkm['kategori']); ?></td>
-                    <td><?php echo htmlspecialchars($umkm['pemilik']); ?></td>
+                    <td><?php echo htmlspecialchars($umkm['nama_usaha'], ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars($umkm['kategori'], ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars($umkm['pemilik'], ENT_QUOTES, 'UTF-8'); ?></td>
                     <td><span class="status <?php echo strtolower($umkm['status']); ?>"><?php echo ucfirst($umkm['status']); ?></span></td>
                     <td>
-                        <a href="umkm_form.php?id=<?php echo $umkm['id']; ?>" class="btn-aksi edit">Edit</a>
-                        <a href="umkm_hapus.php?id=<?php echo $umkm['id']; ?>" class="btn-aksi delete" onclick="return confirm('Anda yakin ingin menghapus data UMKM ini?')">Hapus</a>
+                        <a href="umkm_form.php?id=<?php echo (int)$umkm['id']; ?>" class="btn-aksi edit">Edit</a>
+                        <form action="umkm_hapus.php" method="POST" style="display:inline;" onsubmit="return confirm('Anda yakin ingin menghapus data UMKM ini?')">
+                            <?php echo csrf_field(); ?>
+                            <input type="hidden" name="id" value="<?php echo (int)$umkm['id']; ?>">
+                            <button type="submit" class="btn-aksi delete" style="border:none;cursor:pointer;">Hapus</button>
+                        </form>
                     </td>
                 </tr>
                 <?php endforeach; ?>

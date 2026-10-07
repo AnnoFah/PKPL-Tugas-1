@@ -1,18 +1,17 @@
 <?php
 require_once 'auth.php';
 require_once '../config/database.php';
+require_once '../config/security.php';
 require_once 'templates/header.php';
 
 $database = new Database();
 $conn = $database->connect();
 
 try {
-    // Ambil semua data pencapaian, diurutkan
     $stmt = $conn->prepare("SELECT * FROM pencapaian ORDER BY tahun DESC, urutan_tampilan ASC");
     $stmt->execute();
     $pencapaian_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    echo "Error: " . $e->getMessage();
+} catch (Throwable $e) {
     $pencapaian_list = [];
 }
 ?>
@@ -41,13 +40,17 @@ try {
             <?php else: ?>
                 <?php foreach ($pencapaian_list as $item): ?>
                 <tr>
-                    <td style="font-size: 1.5rem; text-align:center;"><?php echo htmlspecialchars($item['icon']); ?></td>
-                    <td><?php echo htmlspecialchars($item['judul_pencapaian']); ?></td>
-                    <td><?php echo htmlspecialchars($item['keterangan']); ?></td>
-                    <td><?php echo htmlspecialchars($item['tahun']); ?></td>
+                    <td style="font-size: 1.5rem; text-align:center;"><?php echo htmlspecialchars($item['icon'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars($item['judul_pencapaian'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars($item['keterangan'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars((string)($item['tahun'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                     <td>
-                        <a href="pencapaian_form.php?id=<?php echo $item['id']; ?>" class="btn-aksi edit">Edit</a>
-                        <a href="pencapaian_hapus.php?id=<?php echo $item['id']; ?>" class="btn-aksi delete" onclick="return confirm('Anda yakin ingin menghapus data ini?')">Hapus</a>
+                        <a href="pencapaian_form.php?id=<?php echo (int)$item['id']; ?>" class="btn-aksi edit">Edit</a>
+                        <form action="pencapaian_hapus.php" method="POST" style="display:inline;" onsubmit="return confirm('Anda yakin ingin menghapus data ini?')">
+                            <?php echo csrf_field(); ?>
+                            <input type="hidden" name="id" value="<?php echo (int)$item['id']; ?>">
+                            <button type="submit" class="btn-aksi delete" style="border:none;cursor:pointer;">Hapus</button>
+                        </form>
                     </td>
                 </tr>
                 <?php endforeach; ?>

@@ -52,7 +52,7 @@ try {
     
     // Check for spam (simple rate limiting)
     $ip_address = $_SERVER['REMOTE_ADDR'];
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM kontak WHERE created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)");
+    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM kontak_masuk WHERE waktu_kirim > DATE_SUB(NOW(), INTERVAL 1 HOUR)");
     $stmt->execute();
     $recent_submissions = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
     
@@ -62,8 +62,8 @@ try {
         exit;
     }
     
-    // Insert into database
-    $stmt = $conn->prepare("INSERT INTO kontak (nama, email, telepon, subjek, pesan) VALUES (?, ?, ?, ?, ?)");
+    // TK-17: Insert into kontak_masuk
+    $stmt = $conn->prepare("INSERT INTO kontak_masuk (nama, email, telepon, subjek, pesan) VALUES (?, ?, ?, ?, ?)");
     $result = $stmt->execute([$nama, $email, $telepon, $subjek, $pesan]);
     
     if ($result) {

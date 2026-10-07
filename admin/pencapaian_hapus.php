@@ -1,27 +1,28 @@
 <?php
 require_once 'auth.php';
 require_once '../config/database.php';
+require_once '../config/security.php';
 
-// Validasi ID dari URL
-if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-    header('Location: pencapaian.php');
+$id = filter_var($_POST['id'] ?? ($_GET['id'] ?? null), FILTER_VALIDATE_INT);
+
+if (!$id || $id <= 0) {
+    header('Location: pencapaian.php?msg=invalid_id');
     exit;
 }
 
-$id = $_GET['id'];
-$database = new Database();
-$conn = $database->connect();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_verify()) {
+    header('Location: pencapaian.php?msg=csrf_error');
+    exit;
+}
 
 try {
-    // Hapus record dari database
+    $database = new Database();
+    $conn = $database->connect();
     $stmt = $conn->prepare("DELETE FROM pencapaian WHERE id = ?");
     $stmt->execute([$id]);
-
-    // Arahkan kembali ke halaman daftar
-    header('Location: pencapaian.php');
-    exit;
-
-} catch (PDOException $e) {
-    die("Error: Gagal menghapus data. " . $e->getMessage());
+} catch (Throwable $e) {
+    // Penanganan terkendali
 }
-?>
+
+header('Location: pencapaian.php');
+exit;

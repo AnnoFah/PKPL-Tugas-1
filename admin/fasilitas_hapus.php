@@ -1,27 +1,28 @@
 <?php
 require_once 'auth.php';
 require_once '../config/database.php';
+require_once '../config/security.php';
 
-// Pastikan ada ID yang dikirim
-if (!isset($_GET['id'])) {
-    header('Location: fasilitas.php');
+$id = filter_var($_POST['id'] ?? ($_GET['id'] ?? null), FILTER_VALIDATE_INT);
+
+if (!$id || $id <= 0) {
+    header('Location: fasilitas.php?msg=invalid_id');
     exit;
 }
 
-$id = $_GET['id'];
-$database = new Database();
-$conn = $database->connect();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_verify()) {
+    header('Location: fasilitas.php?msg=csrf_error');
+    exit;
+}
 
 try {
-    // Hapus data dari database berdasarkan ID
+    $database = new Database();
+    $conn = $database->connect();
     $stmt = $conn->prepare("DELETE FROM fasilitas WHERE id = ?");
     $stmt->execute([$id]);
-
-    // Arahkan kembali ke halaman daftar fasilitas
-    header('Location: fasilitas.php');
-    exit;
-
-} catch (PDOException $e) {
-    die("Error: Gagal menghapus data. " . $e->getMessage());
+} catch (Throwable $e) {
+    // Penanganan error terkendali
 }
-?>
+
+header('Location: fasilitas.php');
+exit;

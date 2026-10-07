@@ -81,9 +81,9 @@ include 'templates/header.php';
             <div class="filter-controls">
                 <!-- Search Form -->
                 <form method="GET" class="search-form">
-                    <input type="hidden" name="kategori" value="<?php echo $kategori_filter; ?>">
+                    <input type="hidden" name="kategori" value="<?php echo htmlspecialchars($kategori_filter, ENT_QUOTES, 'UTF-8'); ?>">
                     <div class="search-input-group">
-                        <input type="text" name="search" placeholder="Cari UMKM..." value="<?php echo htmlspecialchars($search); ?>">
+                        <input type="text" name="search" placeholder="Cari UMKM..." value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
                         <button type="submit">🔍</button>
                     </div>
                 </form>
@@ -96,16 +96,17 @@ include 'templates/header.php';
                             Semua Kategori (<?php echo count($umkm_list); ?>)
                         </a>
                         <?php foreach ($categories as $cat): ?>
-                        <a href="?kategori=<?php echo $cat['kategori']; ?>&search=<?php echo urlencode($search); ?>" 
+                        <a href="?kategori=<?php echo urlencode($cat['kategori']); ?>&search=<?php echo urlencode($search); ?>" 
                             class="filter-btn <?php echo ($kategori_filter == $cat['kategori']) ? 'active' : ''; ?>">
                             <?php 
                             $icons = [
                                 'kuliner' => '🍽️',
                                 'kerajinan' => '🎨', 
                                 'hiburan' => '🎮',
-                                'jasa' => '🛠️'
+                                'jasa' => '🛠️',
+                                'toko' => '🏪'
                             ];
-                            echo ($icons[$cat['kategori']] ?? '📦') . ' ' . ucfirst($cat['kategori']) . ' (' . $cat['total'] . ')';
+                            echo ($icons[$cat['kategori']] ?? '📦') . ' ' . htmlspecialchars(ucfirst($cat['kategori']), ENT_QUOTES, 'UTF-8') . ' (' . (int)$cat['total'] . ')';
                             ?>
                         </a>
                         <?php endforeach; ?>
@@ -130,19 +131,20 @@ include 'templates/header.php';
                     'kuliner' => '🍽️ Kuliner',
                     'kerajinan' => '🎨 Kerajinan & Kreatif',
                     'hiburan' => '🎮 Hiburan',
-                    'jasa' => '🛠️ Jasa & Layanan'
+                    'jasa' => '🛠️ Jasa & Layanan',
+                    'toko' => '🏪 Toko & Warung'
                 ];
 
                 foreach ($grouped_umkm as $kategori => $umkm_items):
                 ?>
                 <div class="category-section">
-                    <h2 class="category-title"><?php echo $category_titles[$kategori] ?? ucfirst($kategori); ?></h2>
+                    <h2 class="category-title"><?php echo htmlspecialchars($category_titles[$kategori] ?? ucfirst($kategori), ENT_QUOTES, 'UTF-8'); ?></h2>
                     <div class="umkm-grid">
                         <?php foreach ($umkm_items as $umkm): ?>
                         <div class="umkm-card">
                             <div class="umkm-image">
-                                <img src="assets/images/umkm/<?php echo !empty($umkm['gambar']) ? $umkm['gambar'] : 'default-umkm.jpg'; ?>" 
-                                    alt="<?php echo htmlspecialchars($umkm['nama_usaha']); ?>">
+                                <img src="assets/images/umkm/<?php echo htmlspecialchars(!empty($umkm['gambar']) ? $umkm['gambar'] : 'default-umkm.jpg', ENT_QUOTES, 'UTF-8'); ?>" 
+                                    alt="<?php echo htmlspecialchars($umkm['nama_usaha'], ENT_QUOTES, 'UTF-8'); ?>">
                             </div>
                             <div class="umkm-content">
                                 <div class="umkm-category"><?php echo ucfirst($umkm['kategori']); ?></div>

@@ -67,8 +67,8 @@ include 'templates/header.php';
                 
                 <?php if (!empty($article['gambar'])): ?>
                 <div class="article-featured-image">
-                    <img src="assets/images/news/<?php echo $article['gambar']; ?>" 
-                         alt="<?php echo htmlspecialchars($article['judul']); ?>">
+                    <img src="assets/images/news/<?php echo htmlspecialchars($article['gambar'], ENT_QUOTES, 'UTF-8'); ?>" 
+                         alt="<?php echo htmlspecialchars($article['judul'], ENT_QUOTES, 'UTF-8'); ?>">
                 </div>
                 <?php endif; ?>
             </div>
@@ -117,22 +117,22 @@ include 'templates/header.php';
                 <?php foreach ($related_articles as $related): ?>
                 <article class="related-card">
                     <div class="related-image">
-                        <a href="berita-detail.php?slug=<?php echo $related['slug']; ?>">
-                            <img src="assets/images/news/<?php echo !empty($related['gambar']) ? $related['gambar'] : 'default-news.jpg'; ?>" 
-                                 alt="<?php echo htmlspecialchars($related['judul']); ?>">
+                        <a href="berita-detail.php?slug=<?php echo urlencode($related['slug']); ?>">
+                            <img src="assets/images/news/<?php echo htmlspecialchars(!empty($related['gambar']) ? $related['gambar'] : 'default-news.jpg', ENT_QUOTES, 'UTF-8'); ?>" 
+                                 alt="<?php echo htmlspecialchars($related['judul'], ENT_QUOTES, 'UTF-8'); ?>">
                         </a>
                     </div>
                     <div class="related-content">
                         <div class="related-meta">
-                            <span class="related-category"><?php echo ucfirst($related['kategori']); ?></span>
+                            <span class="related-category"><?php echo htmlspecialchars(ucfirst($related['kategori']), ENT_QUOTES, 'UTF-8'); ?></span>
                             <span class="related-date"><?php echo format_date($related['created_at']); ?></span>
                         </div>
                         <h3>
-                            <a href="berita-detail.php?slug=<?php echo $related['slug']; ?>">
-                                <?php echo htmlspecialchars($related['judul']); ?>
+                            <a href="berita-detail.php?slug=<?php echo urlencode($related['slug']); ?>">
+                                <?php echo htmlspecialchars($related['judul'], ENT_QUOTES, 'UTF-8'); ?>
                             </a>
                         </h3>
-                        <p><?php echo get_excerpt($related['konten'], 100); ?></p>
+                        <p><?php echo htmlspecialchars(get_excerpt($related['konten'], 100), ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
                 </article>
                 <?php endforeach; ?>

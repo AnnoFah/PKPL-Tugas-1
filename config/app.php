@@ -21,6 +21,13 @@ define('REGISTER_INVITE_CODE', '');
 define('MAIL_DRIVER', 'log');
 
 // -----------------------------------------------------------------------
+// Rate Limiting Login (TK-18, R-02)
+// Default: maksimal 5 kegagalan dalam 15 menit per username + IP
+// -----------------------------------------------------------------------
+define('LOGIN_MAX_ATTEMPTS', 5);
+define('LOGIN_LOCKOUT_MINUTES', 15);
+
+// -----------------------------------------------------------------------
 // Basis URL aplikasi (dipakai di tautan reset password)
 // Sesuaikan jika nama virtual-host berbeda.
 // -----------------------------------------------------------------------

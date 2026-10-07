@@ -88,7 +88,7 @@ include 'templates/header.php';
         <div class="filter-controls">
             <!-- Search Form -->
             <form method="GET" class="search-form">
-                <input type="hidden" name="kategori" value="<?php echo $kategori_filter; ?>">
+                <input type="hidden" name="kategori" value="<?php echo htmlspecialchars($kategori_filter, ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="search-input-group">
                     <input type="text" name="search" placeholder="Cari fasilitas..." value="<?php echo htmlspecialchars($search); ?>">
                     <button type="submit">🔍</button>

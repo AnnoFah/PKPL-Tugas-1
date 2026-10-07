@@ -88,9 +88,9 @@ include 'templates/header.php';
             <div class="filter-controls">
                 <!-- Search Form -->
                 <form method="GET" class="search-form">
-                    <input type="hidden" name="kategori" value="<?php echo $kategori_filter; ?>">
+                    <input type="hidden" name="kategori" value="<?php echo htmlspecialchars($kategori_filter, ENT_QUOTES, 'UTF-8'); ?>">
                     <div class="search-input-group">
-                        <input type="text" name="search" placeholder="Cari berita..." value="<?php echo htmlspecialchars($search); ?>">
+                        <input type="text" name="search" placeholder="Cari berita..." value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
                         <button type="submit">🔍</button>
                     </div>
                 </form>
@@ -103,9 +103,9 @@ include 'templates/header.php';
                             Semua Kategori
                         </a>
                         <?php foreach ($categories as $cat): ?>
-                        <a href="?kategori=<?php echo $cat['kategori']; ?>&search=<?php echo urlencode($search); ?>" 
+                        <a href="?kategori=<?php echo urlencode($cat['kategori']); ?>&search=<?php echo urlencode($search); ?>" 
                             class="filter-btn <?php echo ($kategori_filter == $cat['kategori']) ? 'active' : ''; ?>">
-                            <?php echo ucfirst($cat['kategori']); ?> (<?php echo $cat['total']; ?>)
+                            <?php echo htmlspecialchars(ucfirst($cat['kategori']), ENT_QUOTES, 'UTF-8'); ?> (<?php echo (int)$cat['total']; ?>)
                         </a>
                         <?php endforeach; ?>
                     </div>
@@ -122,20 +122,20 @@ include 'templates/header.php';
                     <?php foreach ($news_list as $news): ?>
                     <article class="news-card">
                         <div class="news-image">
-                            <img src="assets/images/news/<?php echo !empty($news['gambar']) ? $news['gambar'] : 'default-news.jpg'; ?>" 
-                                alt="<?php echo htmlspecialchars($news['judul']); ?>">
+                            <img src="assets/images/news/<?php echo htmlspecialchars(!empty($news['gambar']) ? $news['gambar'] : 'default-news.jpg', ENT_QUOTES, 'UTF-8'); ?>" 
+                                alt="<?php echo htmlspecialchars($news['judul'], ENT_QUOTES, 'UTF-8'); ?>">
                             <div class="news-category-badge">
-                                <?php echo ucfirst($news['kategori']); ?>
+                                <?php echo htmlspecialchars(ucfirst($news['kategori']), ENT_QUOTES, 'UTF-8'); ?>
                             </div>
                         </div>
                         <div class="news-content">
                             <div class="news-meta">
-                                <span class="news-author">👤 <?php echo htmlspecialchars($news['penulis']); ?></span>
+                                <span class="news-author">👤 <?php echo htmlspecialchars($news['penulis'], ENT_QUOTES, 'UTF-8'); ?></span>
                                 <span class="news-date">📅 <?php echo format_date($news['created_at']); ?></span>
                             </div>
-                            <h3><a href="berita-detail.php?slug=<?php echo $news['slug']; ?>"><?php echo htmlspecialchars($news['judul']); ?></a></h3>
-                            <p class="news-excerpt"><?php echo htmlspecialchars($news['excerpt'] ?: get_excerpt($news['konten'], 150)); ?></p>
-                            <a href="berita-detail.php?slug=<?php echo $news['slug']; ?>" class="read-more">Baca Selengkapnya →</a>
+                            <h3><a href="berita-detail.php?slug=<?php echo urlencode($news['slug']); ?>"><?php echo htmlspecialchars($news['judul'], ENT_QUOTES, 'UTF-8'); ?></a></h3>
+                            <p class="news-excerpt"><?php echo htmlspecialchars($news['excerpt'] ?: get_excerpt($news['konten'], 150), ENT_QUOTES, 'UTF-8'); ?></p>
+                            <a href="berita-detail.php?slug=<?php echo urlencode($news['slug']); ?>" class="read-more">Baca Selengkapnya →</a>
                         </div>
                     </article>
                     <?php endforeach; ?>

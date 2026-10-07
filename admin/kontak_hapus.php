@@ -1,32 +1,29 @@
 <?php
-require_once 'auth.php'; // Pastikan hanya admin yang bisa mengakses
+require_once 'auth.php';
 require_once '../config/database.php';
+require_once '../config/security.php';
 
-// Cek apakah ID ada dan valid
-if (isset($_GET['id']) && is_numeric($_GET['id'])) {
-    $id_pesan = intval($_GET['id']);
-    
-    $database = new Database();
-    $conn = $database->connect();
-    
-    try {
-        // Siapkan query DELETE dengan prepared statement untuk keamanan
-        $stmt = $conn->prepare("DELETE FROM kontak_masuk WHERE id = ?");
-        
-        // Eksekusi query
-        $stmt->execute([$id_pesan]);
-        
-        // Setelah berhasil, arahkan kembali ke halaman daftar pesan
-        header('Location: kontak_masuk.php');
-        exit;
-        
-    } catch (PDOException $e) {
-        // Jika ada error database, tampilkan pesan
-        die("Error: Gagal menghapus pesan. " . $e->getMessage());
-    }
-} else {
-    // Jika ID tidak valid atau tidak ada, arahkan kembali
-    header('Location: kontak_masuk.php');
+// Validasi id integer (TC-FN-47, TK-14)
+$id = filter_var($_POST['id'] ?? ($_GET['id'] ?? null), FILTER_VALIDATE_INT);
+
+if (!$id || $id <= 0) {
+    header('Location: kontak_masuk.php?msg=invalid_id');
     exit;
 }
-?>
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_verify()) {
+    header('Location: kontak_masuk.php?msg=csrf_error');
+    exit;
+}
+
+try {
+    $database = new Database();
+    $conn = $database->connect();
+    $stmt = $conn->prepare("DELETE FROM kontak_masuk WHERE id = ?");
+    $stmt->execute([$id]);
+} catch (Throwable $e) {
+    // Kegagalan ditangani secara terkendali tanpa fatal error
+}
+
+header('Location: kontak_masuk.php');
+exit;
