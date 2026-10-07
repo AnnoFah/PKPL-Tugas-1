@@ -4,6 +4,8 @@
  * Konstanta global untuk fitur autentikasi tambahan (Fase 2: REQ-005, REQ-006).
  */
 
+date_default_timezone_set('Asia/Jakarta');
+
 // -----------------------------------------------------------------------
 // Register – Invite Code
 // Kosongkan jika registrasi terbuka tanpa kode undangan.

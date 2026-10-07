@@ -5,7 +5,7 @@
  *
  * Aturan:
  *  - Token tidak valid / expired / sudah dipakai → pesan "tautan tidak valid atau kedaluwarsa"
- *    + link "Ajukan reset baru" (TCON-15)
+ *    + link "Ajukan reset password baru" (TCON-15)
  *  - Password baru min 8 karakter + konfirmasi
  *  - Sukses → tandai used_at, redirect login + pesan sukses
  */
@@ -19,13 +19,13 @@ if (isset($_SESSION['admin_id'])) {
 require_once '../config/database.php';
 require_once '../config/app.php';
 
-$token_raw     = trim($_GET['token'] ?? '');
+$token_raw     = trim($_GET['token'] ?? ($_POST['token'] ?? ''));
 $error_message = '';
 $token_valid   = false;
 $reset_row     = null;
 
 // -----------------------------------------------------------------------
-// Validasi token dari query-string
+// Validasi token dari query-string atau post body
 // -----------------------------------------------------------------------
 if ($token_raw === '') {
     $error_message = 'tautan tidak valid atau kedaluwarsa';
@@ -65,13 +65,13 @@ $success_message = '';
 
 if ($token_valid && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $password   = $_POST['password'] ?? '';
-    $konfirmasi = $_POST['konfirmasi_password'] ?? '';
+    $konfirmasi = $_POST['konfirmasi_password'] ?? ($_POST['konfirmasi'] ?? '');
 
     if (strlen($password) < 8) {
         $error_message = 'password minimal 8 karakter';
         $token_valid   = true; // form masih tampil
     } elseif ($password !== $konfirmasi) {
-        $error_message = 'konfirmasi password tidak cocok';
+        $error_message = 'konfirmasi tidak cocok';
         $token_valid   = true;
     } else {
         try {
@@ -134,6 +134,7 @@ if ($token_valid && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form action="reset_password.php?token=<?php echo urlencode($token_raw); ?>" method="POST">
+                <input type="hidden" name="token" value="<?php echo htmlspecialchars($token_raw); ?>">
                 <div class="form-group">
                     <label for="password">Password Baru <span style="color:#e74c3c">*</span></label>
                     <input type="password" id="password" name="password" minlength="8" required autofocus>
@@ -154,4 +155,3 @@ if ($token_valid && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </body>
 </html>
-

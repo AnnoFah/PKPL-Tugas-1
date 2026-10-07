@@ -21,9 +21,9 @@ $old             = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Ambil & sanitasi input ---
     $username          = trim($_POST['username'] ?? '');
-    $nama_lengkap      = trim($_POST['nama_lengkap'] ?? '');
+    $nama_lengkap      = trim($_POST['nama_lengkap'] ?? ($_POST['nama'] ?? ''));
     $password          = $_POST['password'] ?? '';
-    $konfirmasi        = $_POST['konfirmasi_password'] ?? '';
+    $konfirmasi        = $_POST['konfirmasi_password'] ?? ($_POST['konfirmasi'] ?? '');
     $email             = trim($_POST['email'] ?? '');
     $invite_code_input = trim($_POST['invite_code'] ?? '');
 
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Validasi konfirmasi password ---
     if ($error_message === '') {
         if ($password !== $konfirmasi) {
-            $error_message = 'konfirmasi password tidak cocok';
+            $error_message = 'konfirmasi tidak cocok';
         }
     }
 
