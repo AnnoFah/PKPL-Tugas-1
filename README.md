@@ -98,6 +98,33 @@ Jalankan perintah berikut untuk memeriksa seluruh berkas PHP:
 Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }
 ```
 
-### C. Pengujian Unit & Otomasi
-* **Unit Testing (PHPUnit):** Dijalankan pada fase pengujian lanjutan (Fase 5) melalui `vendor/bin/phpunit`.
+### C. Pengujian Unit & Otomasi (PHPUnit & Coverage)
+* **Menjalankan Seluruh Unit Test:**
+  ```bash
+  vendor/bin/phpunit
+  ```
+  Atau dengan tampilan rinci per test case:
+  ```bash
+  vendor/bin/phpunit --testdox
+  ```
+
+* **Menjalankan Code Coverage (Xdebug / PCOV):**
+  Pastikan ekstensi Xdebug atau PCOV telah terpasang pada instalasi PHP Anda.
+  
+  1. **Menggunakan Xdebug:**
+     ```bash
+     php -d xdebug.mode=coverage vendor/bin/phpunit --coverage-text
+     ```
+     Untuk menghasilkan laporan grafis HTML:
+     ```bash
+     php -d xdebug.mode=coverage vendor/bin/phpunit --coverage-html coverage/
+     ```
+  
+  2. **Menggunakan PCOV:**
+     ```bash
+     php -d pcov.enabled=1 vendor/bin/phpunit --coverage-html coverage/
+     ```
+  
+  *Catatan: Direktori `coverage/` secara otomatis diabaikan oleh git (`.gitignore`) agar tidak membebani repositori.*
+
 * **E2E Testing (Cypress):** Skenario otomatis pengujian fungsional login dan manajemen berita.

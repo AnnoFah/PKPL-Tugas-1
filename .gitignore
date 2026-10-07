@@ -12,6 +12,7 @@ storage/mail.log
 # Upload sementara & cache
 /tmp/
 *.cache
+coverage/
 
 # OS & editor
 .DS_Store

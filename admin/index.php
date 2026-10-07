@@ -11,6 +11,18 @@ if (isset($_SESSION['admin_id'])) {
 require_once '../config/database.php';
 require_once '../config/app.php';
 require_once '../config/security.php';
+require_once '../src/Auth/AdminRepositoryInterface.php';
+require_once '../src/Auth/PdoAdminRepository.php';
+require_once '../src/Auth/SessionInterface.php';
+require_once '../src/Auth/NativeSession.php';
+require_once '../src/Auth/LoginAttemptServiceInterface.php';
+require_once '../src/Auth/PdoLoginAttemptService.php';
+require_once '../src/Auth/AuthService.php';
+
+use App\Auth\PdoAdminRepository;
+use App\Auth\NativeSession;
+use App\Auth\PdoLoginAttemptService;
+use App\Auth\AuthService;
 
 $error_message = '';
 $success_message = '';
@@ -23,68 +35,36 @@ if (isset($_GET['registered']) && $_GET['registered'] === '1') {
 
 // Cek apakah form sudah disubmit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Ambil dan trim data dari form (TK-04)
     $username_raw = $_POST['username'] ?? '';
     $password_raw = $_POST['password'] ?? '';
     $username = trim($username_raw);
     $password = $password_raw;
 
-    // TCON-04: Validasi server jika field kosong
+    // TCON-04: Validasi field kosong
     if ($username === '' || $password === '') {
         $error_message = 'Username atau password yang Anda masukkan salah.';
     } else {
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-        $lockout_min = defined('LOGIN_LOCKOUT_MINUTES') ? LOGIN_LOCKOUT_MINUTES : 15;
-        $max_attempts = defined('LOGIN_MAX_ATTEMPTS') ? LOGIN_MAX_ATTEMPTS : 5;
 
         try {
             $database = new Database();
             $conn = $database->connect();
 
-            // TK-18: Cek rate limiting pada tabel login_attempts
-            $stmt = $conn->prepare(
-                "SELECT COUNT(*) FROM login_attempts 
-                 WHERE ip_address = ? AND username = ? AND attempted_at > DATE_SUB(NOW(), INTERVAL ? MINUTE)"
-            );
-            $stmt->execute([$ip, $username, $lockout_min]);
-            $failed_count = (int)$stmt->fetchColumn();
+            $adminRepo      = new PdoAdminRepository($conn);
+            $session        = new NativeSession();
+            $attemptService = new PdoLoginAttemptService($conn, LOGIN_MAX_ATTEMPTS, LOGIN_LOCKOUT_MINUTES);
+            $authService    = new AuthService($adminRepo, $session, $attemptService);
 
-            if ($failed_count >= $max_attempts) {
+            if ($authService->isLockedOut($username, $ip)) {
                 $error_message = 'Terlalu banyak percobaan login gagal. Silakan coba lagi nanti.';
+            } elseif ($authService->attempt($username, $password, $ip)) {
+                header('Location: dashboard.php');
+                exit;
             } else {
-                // Cari admin di database berdasarkan username
-                $stmt = $conn->prepare("SELECT * FROM admin WHERE username = ? LIMIT 1");
-                $stmt->execute([$username]);
-                $admin = $stmt->fetch(PDO::FETCH_ASSOC);
-
-                // Verifikasi password
-                if ($admin && password_verify($password, $admin['password'])) {
-                    // Reset rekor percobaan gagal saat login sukses
-                    $delStmt = $conn->prepare("DELETE FROM login_attempts WHERE ip_address = ? AND username = ?");
-                    $delStmt->execute([$ip, $username]);
-
-                    // TK-18: Regenerasi ID sesi untuk mencegah session fixation
-                    session_regenerate_id(true);
-
-                    // Buat sesi admin
-                    $_SESSION['admin_id'] = $admin['id'];
-                    $_SESSION['admin_username'] = $admin['username'];
-                    $_SESSION['admin_nama'] = $admin['nama_lengkap'];
-
-                    // Arahkan ke dashboard
-                    header('Location: dashboard.php');
-                    exit;
-                } else {
-                    // Catat percobaan login gagal
-                    $insStmt = $conn->prepare("INSERT INTO login_attempts (ip_address, username, attempted_at) VALUES (?, ?, NOW())");
-                    $insStmt->execute([$ip, $username]);
-
-                    // Pesan generik sesuai REQ-002
-                    $error_message = 'Username atau password yang Anda masukkan salah.';
-                }
+                $error_message = 'Username atau password yang Anda masukkan salah.';
             }
         } catch (Throwable $e) {
-            // TK-13: Menangkap Throwable dan menampilkan pesan terkendali
+            // TK-13: Tangkap Throwable tanpa bocor detail teknis
             $error_message = 'Terjadi kesalahan pada sistem.';
         }
     }

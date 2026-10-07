@@ -101,3 +101,72 @@ function is_non_negative_integer($value): bool {
     $str = trim((string)$value);
     return ctype_digit($str) && (int)$str >= 0;
 }
+
+/**
+ * Validasi form register admin (REQ-005, TCON-09..13).
+ *
+ * @param array $data Data $_POST
+ * @return array ['valid' => bool, 'error' => string, 'data' => array]
+ */
+function validate_register_input(array $data): array {
+    $username_raw = trim($data['username'] ?? '');
+    $username     = strtolower($username_raw);
+    $nama         = trim($data['nama_lengkap'] ?? '');
+    $password     = $data['password'] ?? '';
+    $konfirmasi   = $data['konfirmasi_password'] ?? '';
+    $email        = trim($data['email'] ?? '');
+    $error        = '';
+
+    if ($username === '' || $nama === '' || $password === '' || $konfirmasi === '') {
+        $error = "Semua field wajib diisi.";
+    } elseif (strlen($username) < 4 || strlen($username) > 50 || !preg_match('/^[a-z0-9_]+$/', $username)) {
+        $error = "Username harus 4-50 karakter (hanya huruf, angka, underscore).";
+    } elseif (strlen($password) < 8) {
+        // TCON-10: Password minimal 8 karakter
+        $error = "Password minimal 8 karakter.";
+    } elseif ($password !== $konfirmasi) {
+        // TCON-11: Konfirmasi password tidak cocok
+        $error = "Konfirmasi password tidak cocok.";
+    } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        // TCON-12: Format email tidak valid
+        $error = "Format email tidak valid.";
+    }
+
+    return [
+        'valid' => ($error === ''),
+        'error' => $error,
+        'data'  => [
+            'username'     => $username,
+            'nama_lengkap' => $nama,
+            'password'     => $password,
+            'email'        => $email !== '' ? $email : null,
+        ]
+    ];
+}
+
+/**
+ * Validasi status record reset password (REQ-006, TCON-14..15).
+ *
+ * @param array|null $record Data record dari tabel password_resets
+ * @param int|null $currentTime Timestamp waktu saat ini (opsional untuk testing)
+ * @return array ['valid' => bool, 'reason' => string]
+ */
+function validate_reset_token_record(?array $record, ?int $currentTime = null): array {
+    if ($record === null) {
+        return ['valid' => false, 'reason' => 'not_found'];
+    }
+
+    if (!empty($record['used_at'])) {
+        return ['valid' => false, 'reason' => 'already_used'];
+    }
+
+    $now = $currentTime ?? time();
+    $expiresAt = strtotime($record['expires_at'] ?? '1970-01-01 00:00:00');
+
+    if ($now > $expiresAt) {
+        return ['valid' => false, 'reason' => 'expired'];
+    }
+
+    return ['valid' => true, 'reason' => 'valid'];
+}
+
