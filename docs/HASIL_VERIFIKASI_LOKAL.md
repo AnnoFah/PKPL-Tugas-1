@@ -10,7 +10,7 @@
 - **Versi PHP**: 8.1.10
 - **Basis Data**: MySQL / MariaDB (`rw7_temas` via PDO)
 - **Skrip Eksekusi**: `scripts/smoke_test_76_tc.php`
-- **Waktu Eksekusi**: `2026-10-07 06:04:53`
+- **Waktu Eksekusi**: `2026-10-07 08:23:49`
 - **Tester**: Antigravity SQA Automated Runner (Developer Local Verification)
 
 ## 2. Ringkasan Eksekusi Pengujian
@@ -54,15 +54,15 @@ Berdasarkan batasan protokol HTTP headless/cURL, terdapat 2 kasus uji yang ditan
 | 13 | `TC-FN-13` | `TCON-13` | `REQ-006` | Lupa password email terdaftar | Tautan reset dikirim; password baru bisa dipakai login | Pesan netral tampil, token SHA-256 tersimpan di database password_resets (total token aktif: 1) | **LULUS** | - |
 | 14 | `TC-FN-14` | `TCON-14` | `REQ-006` | Lupa password email tidak terdaftar | Pesan netral yang sama (tidak membocorkan akun) | Pesan netral identik ditampilkan tanpa indikasi keberadaan akun | **LULUS** | - |
 | 15 | `TC-FN-15` | `TCON-15` | `REQ-006` | Reset password token tidak valid / kedaluwarsa | Ditolak; diminta mengajukan reset baru | Ditolak dengan pesan tautan tidak valid atau kedaluwarsa dan tautan ajukan baru | **LULUS** | - |
-| 16 | `TC-FN-16` | `TCON-16` | `REQ-007` | Widget dashboard total berita/umkm/fasilitas | Angka widget sama dengan data database | Dashboard menampilkan widget data riil (Berita: 3, UMKM: 54, Fasilitas: 1) | **LULUS** | Perlu uji manual di browser untuk verifikasi rendering visual dan responsivitas kartu widget. |
+| 16 | `TC-FN-16` | `TCON-16` | `REQ-007` | Widget dashboard total berita/umkm/fasilitas | Angka widget sama dengan data database | Dashboard menampilkan widget data riil (Berita: 1, UMKM: 0, Fasilitas: 1) | **LULUS** | Perlu uji manual di browser untuk verifikasi rendering visual dan responsivitas kartu widget. |
 | 17 | `TC-FN-17` | `TCON-17` | `REQ-008` | Tambah berita dengan data valid | Tersimpan; muncul di daftar; slug 'kerja-bakti-agustus' | Berita tersimpan dengan slug 'kerja-bakti-agustus' (HTTP 302 redirect ke berita.php) | **LULUS** | - |
 | 18 | `TC-FN-18` | `TCON-18` | `REQ-008` | Tambah berita judul kosong | Pesan 'Judul dan Konten wajib diisi.'; data tidak tersimpan | Ditolak dengan pesan: 'Judul dan Konten wajib diisi.' | **LULUS** | - |
 | 19 | `TC-FN-19` | `TCON-19` | `REQ-008` | Tambah berita konten kosong | Pesan 'Judul dan Konten wajib diisi.'; data tidak tersimpan | Ditolak dengan pesan: 'Judul dan Konten wajib diisi.' | **LULUS** | - |
 | 20 | `TC-FN-20` | `TCON-20` | `REQ-008` | Tambah berita dengan judul identik (duplikat) | Ditolak dengan pesan terkendali (bukan error fatal) | Ditolak dengan pesan ramah terkendali: 'Judul berita sudah digunakan, silakan gunakan judul lain.' | **LULUS** | - |
-| 21 | `TC-FN-21` | `TCON-21` | `REQ-009` | Upload gambar berita valid (JPG 500 KB) | Tersimpan; gambar tampil di daftar/publik | Berita dan file gambar tersimpan (gambar: berita_6ac5e0f8077475.31493847.jpg) | **LULUS** | - |
+| 21 | `TC-FN-21` | `TCON-21` | `REQ-009` | Upload gambar berita valid (JPG 500 KB) | Tersimpan; gambar tampil di daftar/publik | Berita dan file gambar tersimpan (gambar: berita_6ac601876f4e38.67532090.jpg) | **LULUS** | - |
 | 22 | `TC-FN-22` | `TCON-22` | `REQ-009` | Upload gambar berita ekstensi tidak diizinkan | Pesan 'Tipe file tidak diizinkan...'; data tidak tersimpan | Ditolak dengan pesan: 'Tipe file tidak diizinkan. Hanya JPG, JPEG, dan PNG.' | **LULUS** | - |
 | 23 | `TC-FN-23` | `TCON-23` | `REQ-009` | Upload gambar berita ukuran > 2MB | Pesan 'Ukuran file terlalu besar. Maksimal 2MB.'; tidak tersimpan | Ditolak dengan pesan: 'Ukuran file terlalu besar. Maksimal 2MB.' | **LULUS** | - |
-| 24 | `TC-FN-24` | `TCON-24` | `REQ-010` | Edit berita dan penggantian gambar | Data terbarui; file gambar lama terhapus dari folder | Gambar lama (berita_6ac5e0f8077475.31493847.jpg) telah dihapus dari folder assets/images/news/ | **LULUS** | - |
+| 24 | `TC-FN-24` | `TCON-24` | `REQ-010` | Edit berita dan penggantian gambar | Data terbarui; file gambar lama terhapus dari folder | Gambar lama (berita_6ac601876f4e38.67532090.jpg) telah dihapus dari folder assets/images/news/ | **LULUS** | - |
 | 25 | `TC-FN-25` | `TCON-25` | `REQ-010` | Hapus berita dan penanganan ID invalid | Baris hilang; id tidak valid ditangani tanpa error; file gambar ikut bersih | Berita terhapus dari database; id invalid dialihkan aman (HTTP 302) | **LULUS** | - |
 | 26 | `TC-FN-26` | `TCON-26` | `REQ-011` | Status berita draft tidak tampil di publik | Berita hilang dari berita.php publik | Berita draft tidak ditampilkan pada halaman berita publik (berita.php) | **LULUS** | - |
 | 27 | `TC-FN-27` | `TCON-27` | `REQ-012` | Tambah UMKM data valid | Tersimpan; tampil di daftar admin dan (jika aktif) publik | Data Warung Bu Siti tersimpan (HTTP 302 redirect ke umkm.php) | **LULUS** | - |
@@ -76,7 +76,7 @@ Berdasarkan batasan protokol HTTP headless/cURL, terdapat 2 kasus uji yang ditan
 | 35 | `TC-FN-35` | `TCON-35` | `REQ-015` | Tambah fasilitas nama/kategori kosong | Pesan 'Nama Fasilitas dan Kategori wajib diisi.' | Ditolak dengan pesan: 'Nama Fasilitas dan Kategori wajib diisi.' | **LULUS** | - |
 | 36 | `TC-FN-36` | `TCON-36` | `REQ-015` | Status fasilitas 3 nilai (aktif, tidak aktif, perbaikan) | Status tersimpan dan tampil sesuai pilihan | Status fasilitas berhasil diubah menjadi: perbaikan | **LULUS** | - |
 | 37 | `TC-FN-37` | `TCON-37` | `REQ-015` | Hapus fasilitas via POST CSRF | Baris hilang dari daftar | Fasilitas terhapus dari tabel basis data (count = 0) | **LULUS** | - |
-| 38 | `TC-FN-38` | `TCON-38` | `REQ-016` | Tambah pengurus valid dengan foto | Tersimpan; foto tampil | Pengurus Budi Santoso tersimpan dengan foto (pengurus_6ac5e0fa005235.16798827.jpg) | **LULUS** | - |
+| 38 | `TC-FN-38` | `TCON-38` | `REQ-016` | Tambah pengurus valid dengan foto | Tersimpan; foto tampil | Pengurus Budi Santoso tersimpan dengan foto (pengurus_6ac60189871701.42984700.jpg) | **LULUS** | - |
 | 39 | `TC-FN-39` | `TCON-39` | `REQ-016` | Form pengurus nama/jabatan kosong | Pesan 'Nama dan Jabatan wajib diisi.' | Ditolak dengan pesan: 'Nama dan Jabatan wajib diisi.' | **LULUS** | - |
 | 40 | `TC-FN-40` | `TCON-40` | `REQ-016` | Urutan tampilan pengurus non-angka / negatif | Ditolak atau dinormalisasi sesuai aturan SRS | Ditolak dengan pesan: 'Urutan tampilan harus berupa bilangan bulat tidak negatif.' | **LULUS** | - |
 | 41 | `TC-FN-41` | `TCON-41` | `REQ-016` | Hapus pengurus berfoto dan verifikasi berkas | Baris hilang; file foto ikut terhapus | Baris pengurus terhapus dan file fisik foto berhasil dibersihkan | **LULUS** | - |
@@ -87,7 +87,7 @@ Berdasarkan batasan protokol HTTP headless/cURL, terdapat 2 kasus uji yang ditan
 | 46 | `TC-FN-46` | `TCON-46` | `REQ-021` | Tandai dibaca pesan kontak | Status berubah; badge pesan baru di dashboard berkurang | Status pesan diperbarui menjadi 'sudah dibaca' | **LULUS** | - |
 | 47 | `TC-FN-47` | `TCON-47` | `REQ-021` | Hapus pesan masuk & penanganan ID invalid | Pesan terhapus; id tidak valid dialihkan tanpa error | Pesan terhapus dari basis data; ID invalid dialihkan aman via HTTP 302 | **LULUS** | - |
 | 48 | `TC-FN-48` | `TCON-48` | `REQ-022` | Simpan pengaturan kontak dan tampil di publik | Perubahan tampil di halaman Kontak publik | Nomor telepon 0812-9999-8888 tampil pada halaman kontak.php publik | **LULUS** | - |
-| 49 | `TC-FN-49` | `TCON-49` | `REQ-023` | Upload gambar pengaturan valid | Tersimpan; tampil di halaman Tentang | Gambar sejarah tersimpan di konfigurasi (gambar_sejarah_7b717dd512c65ca5.png) dan folder assets/images/about/ | **LULUS** | - |
+| 49 | `TC-FN-49` | `TCON-49` | `REQ-023` | Upload gambar pengaturan valid | Tersimpan; tampil di halaman Tentang | Gambar sejarah tersimpan di konfigurasi (gambar_sejarah_80674f9b89add81d.png) dan folder assets/images/about/ | **LULUS** | - |
 | 50 | `TC-FN-50` | `TCON-50` | `REQ-023` | Upload shell.php Content-Type image/png | Ditolak; file tidak tersimpan di folder gambar | Ditolak dengan pesan: 'Tipe file untuk gambar_sejarah tidak diizinkan. Harap upload JPG, JPEG, PNG, atau GIF.' | **LULUS** | - |
 | 51 | `TC-FN-51` | `TCON-51` | `REQ-023` | Upload gambar pengaturan > 2MB | Pesan ukuran terlalu besar; tidak tersimpan | Ditolak dengan pesan: 'Ukuran file untuk gambar_sejarah terlalu besar. Maksimal 2MB.' | **LULUS** | - |
 | 52 | `TC-BVA-01` | `TCON-29` | `REQ-013` | BVA: variabel a = Min | Diterima dan tersimpan; redirect ke umkm.php; baris baru muncul | HTTP 302 dialihkan ke umkm.php | **LULUS** | - |

@@ -70,21 +70,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Panel Admin - RW 7 Temas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/admin-style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/images/logo-rw7.png">
 </head>
 <body class="login-body">
 
     <div class="login-container">
-        <h2>Panel Admin RW 7 Temas</h2>
-        <p>Silakan login untuk melanjutkan</p>
+        <div class="login-brand-header">
+            <div class="login-brand-logo">
+                <img src="../assets/images/logo-rw7.png" alt="Logo RW 07" onerror="this.style.display='none'">
+            </div>
+            <h2>Panel Admin RW 7 Temas</h2>
+            <p>Silakan login untuk melanjutkan ke pusat kendali</p>
+        </div>
         
         <?php if (!empty($success_message)): ?>
             <div class="alert success"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></div>
@@ -98,18 +105,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="username">Username</label>
-                <input type="text" id="username" name="username" required>
+                <input type="text" id="username" name="username" placeholder="Masukkan username" required autofocus>
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
+                <input type="password" id="password" name="password" placeholder="Masukkan password" required>
             </div>
-            <button type="submit" class="btn">Login</button>
+            <button type="submit" class="btn">Login ke Dashboard</button>
         </form>
 
-        <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; font-size: 0.9rem;">
+        <div class="login-footer-links">
             <a href="lupa_password.php">Lupa password?</a>
-            <a href="register.php">Daftar</a>
+            <a href="register.php">Daftar Akun</a>
+        </div>
+
+        <div style="margin-top: 1.8rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <a href="../index.php" style="font-size: 0.84rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.3rem;">
+                &larr; Kembali ke Website Utama RW 07
+            </a>
         </div>
     </div>
 

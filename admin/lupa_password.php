@@ -115,14 +115,22 @@ function _send_reset_email(string $to, string $username, string $reset_link): vo
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lupa Password - RW 7 Temas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/admin-style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/images/logo-rw7.png">
 </head>
 <body class="login-body">
 
     <div class="login-container">
-        <h2>Lupa Password</h2>
-        <p>Masukkan email akun admin Anda</p>
+        <div class="login-brand-header">
+            <div class="login-brand-logo">
+                <img src="../assets/images/logo-rw7.png" alt="Logo RW 07" onerror="this.style.display='none'">
+            </div>
+            <h2>Lupa Password</h2>
+            <p>Masukkan alamat email akun pengurus yang terdaftar untuk menerima tautan pemulihan sandi</p>
+        </div>
 
         <?php if ($info_message !== ''): ?>
             <div class="alert success"><?php echo htmlspecialchars($info_message); ?></div>
@@ -131,17 +139,23 @@ function _send_reset_email(string $to, string $username, string $reset_link): vo
         <?php if ($info_message === ''): ?>
         <form action="lupa_password.php" method="POST">
             <div class="form-group">
-                <label for="email">Email</label>
+                <label for="email">Alamat Email Terdaftar</label>
                 <input type="email" id="email" name="email"
-                       maxlength="100" required autofocus>
+                       maxlength="100" placeholder="nama@temas.desa.id" required autofocus>
             </div>
-            <button type="submit" class="btn">Kirim Tautan Reset</button>
+            <button type="submit" class="btn">Kirim Tautan Reset Password</button>
         </form>
         <?php endif; ?>
 
-        <p style="margin-top:1rem;text-align:center;">
-            <a href="index.php">&larr; Kembali ke Login</a>
+        <p style="margin-top:1.5rem;text-align:center;font-size:0.88rem;">
+            <a href="index.php" style="font-weight:600;color:var(--primary-600);">&larr; Kembali ke Halaman Login</a>
         </p>
+
+        <div style="margin-top: 1.2rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <a href="../index.php" style="font-size: 0.84rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.3rem;">
+                &larr; Kembali ke Website Utama RW 07
+            </a>
+        </div>
     </div>
 
 </body>

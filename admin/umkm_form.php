@@ -173,18 +173,32 @@ require_once 'templates/header.php';
         <div class="form-group">
             <label>Gambar Usaha</label>
             <?php if (!empty($umkm['gambar'])): ?>
-                <div style="margin-bottom: 10px;">
-                    <img src="../assets/images/umkm/<?php echo htmlspecialchars($umkm['gambar'], ENT_QUOTES, 'UTF-8'); ?>" alt="Gambar saat ini" style="max-width: 200px; border-radius: 5px;">
+                <div class="image-preview" style="margin-bottom: 12px; display: inline-block;">
+                    <p style="margin: 0 0 6px 0; font-weight: 600; color: #059669; font-size: 0.85rem;">
+                        ✓ Gambar Saat Ini Tersimpan:
+                    </p>
+                    <img src="../assets/images/umkm/<?php echo htmlspecialchars($umkm['gambar'], ENT_QUOTES, 'UTF-8'); ?>" 
+                         alt="Gambar <?php echo htmlspecialchars($umkm['nama_usaha'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" 
+                         style="max-width: 220px; max-height: 160px; object-fit: contain; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; padding: 4px; display: block; margin-bottom: 6px;">
+                    <p style="margin: 0; font-weight: normal; font-size: 0.8rem; color: #64748b;">
+                        Nama File: <strong><?php echo htmlspecialchars($umkm['gambar'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                    </p>
                 </div>
             <?php endif; ?>
             <div class="file-upload-wrapper">
-                <input type="file" id="gambar" name="gambar" class="file-input">
+                <input type="file" id="gambar" name="gambar" class="file-input" accept=".jpg,.jpeg,.png">
                 <label for="gambar" class="file-label">
-                    <span class="file-button">Pilih File</span>
-                    <span class="file-name">Belum ada file yang dipilih</span>
+                    <span class="file-button"><?php echo !empty($umkm['gambar']) ? 'Ganti File' : 'Pilih File'; ?></span>
+                    <span class="file-name"><?php echo !empty($umkm['gambar']) ? 'Pilih file baru jika ingin mengganti gambar' : 'Belum ada file yang dipilih'; ?></span>
                 </label>
             </div>
-            <small>Kosongkan jika tidak ingin mengubah gambar. Maks: 2MB. Tipe: JPG, JPEG, PNG.</small>
+            <small style="display: block; margin-top: 5px; color: #64748b;">
+                <?php if (!empty($umkm['gambar'])): ?>
+                    Kosongkan input file jika tidak ingin mengubah gambar yang sudah tersimpan. Maks: 2MB. Tipe: JPG, JPEG, PNG.
+                <?php else: ?>
+                    Maksimal ukuran file: 2MB. Format yang didukung: JPG, JPEG, PNG.
+                <?php endif; ?>
+            </small>
         </div>
         
         <div class="form-group">
@@ -206,7 +220,8 @@ require_once 'templates/header.php';
 
         <div class="form-group">
             <label for="kontak">Nomor Kontak (WhatsApp)</label>
-            <input type="text" id="kontak" name="kontak" maxlength="20" value="<?php echo htmlspecialchars($umkm['kontak'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+            <input type="text" id="kontak" name="kontak" value="<?php echo htmlspecialchars($umkm['kontak'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="Contoh: 081234567890">
+            <small style="color: #64748b; font-size: 0.8rem; display: block; margin-top: 4px;">Maksimal 20 digit angka (0-9). Jika melebihi batas atau memasukkan huruf/simbol, sistem akan menolak saat disimpan.</small>
         </div>
 
         <div class="form-group">

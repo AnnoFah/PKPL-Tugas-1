@@ -123,7 +123,7 @@ CREATE TABLE `umkm` (
   `kategori` enum('kuliner','kerajinan','hiburan','jasa','toko') NOT NULL,
   `pemilik` varchar(100) DEFAULT NULL,
   `alamat` text DEFAULT NULL,
-  `kontak` varchar(20) DEFAULT NULL,
+  `kontak` varchar(255) DEFAULT NULL,
   `email` varchar(100) DEFAULT NULL,
   `gambar` varchar(255) DEFAULT NULL,
   `status` enum('aktif','nonaktif') NOT NULL DEFAULT 'aktif',

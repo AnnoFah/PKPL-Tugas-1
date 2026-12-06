@@ -106,13 +106,22 @@ if ($token_valid && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reset Password - RW 7 Temas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/admin-style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/images/logo-rw7.png">
 </head>
 <body class="login-body">
 
     <div class="login-container">
-        <h2>Reset Password</h2>
+        <div class="login-brand-header">
+            <div class="login-brand-logo">
+                <img src="../assets/images/logo-rw7.png" alt="Logo RW 07" onerror="this.style.display='none'">
+            </div>
+            <h2>Reset Password</h2>
+            <p>Perbarui kata sandi akun administrator RW 07</p>
+        </div>
 
         <?php if (!$token_valid): ?>
             <!-- Token tidak valid / kedaluwarsa (TCON-15) -->
@@ -120,14 +129,14 @@ if ($token_valid && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php echo htmlspecialchars($error_message); ?>
             </div>
             <p style="text-align:center;margin-top:.8rem;">
-                <a href="lupa_password.php">Ajukan reset password baru</a>
+                <a href="lupa_password.php" style="font-weight:600;color:var(--primary-600);">Ajukan reset password baru</a>
             </p>
-            <p style="text-align:center;">
+            <p style="text-align:center;margin-top:.5rem;">
                 <a href="index.php">&larr; Kembali ke Login</a>
             </p>
 
         <?php else: ?>
-            <p>Masukkan password baru Anda.</p>
+            <p style="text-align:center;color:var(--text-muted);margin-bottom:1.5rem;">Masukkan password baru Anda.</p>
 
             <?php if ($error_message !== ''): ?>
                 <div class="alert error"><?php echo htmlspecialchars($error_message); ?></div>
@@ -136,21 +145,27 @@ if ($token_valid && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <form action="reset_password.php?token=<?php echo urlencode($token_raw); ?>" method="POST">
                 <input type="hidden" name="token" value="<?php echo htmlspecialchars($token_raw); ?>">
                 <div class="form-group">
-                    <label for="password">Password Baru <span style="color:#e74c3c">*</span></label>
-                    <input type="password" id="password" name="password" minlength="8" required autofocus>
+                    <label for="password">Password Baru <span style="color:#ef4444">*</span></label>
+                    <input type="password" id="password" name="password" minlength="8" placeholder="Minimal 8 karakter" required autofocus>
                     <small>Minimal 8 karakter</small>
                 </div>
                 <div class="form-group">
-                    <label for="konfirmasi_password">Konfirmasi Password Baru <span style="color:#e74c3c">*</span></label>
-                    <input type="password" id="konfirmasi_password" name="konfirmasi_password" minlength="8" required>
+                    <label for="konfirmasi_password">Konfirmasi Password Baru <span style="color:#ef4444">*</span></label>
+                    <input type="password" id="konfirmasi_password" name="konfirmasi_password" minlength="8" placeholder="Ulangi password baru" required>
                 </div>
                 <button type="submit" class="btn">Simpan Password Baru</button>
             </form>
 
-            <p style="margin-top:1rem;text-align:center;">
-                <a href="index.php">&larr; Kembali ke Login</a>
+            <p style="margin-top:1.5rem;text-align:center;">
+                <a href="index.php" style="font-weight:600;color:var(--primary-600);">&larr; Kembali ke Login</a>
             </p>
         <?php endif; ?>
+
+        <div style="margin-top: 1.2rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <a href="../index.php" style="font-size: 0.84rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.3rem;">
+                &larr; Kembali ke Website Utama RW 07
+            </a>
+        </div>
     </div>
 
 </body>

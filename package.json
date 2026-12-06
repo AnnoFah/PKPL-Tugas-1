@@ -1,0 +1,17 @@
+{
+  "name": "rw7-temas-automated-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pre-Lab Modul 5 SQA - Automated Testing (Cypress) untuk Website RW 07 Temas (Admin)",
+  "scripts": {
+    "cy:open": "cypress open",
+    "test": "cypress run --browser chrome",
+    "test:login": "cypress run --browser chrome --spec \"cypress/e2e/TC-LOGIN-001.cy.js\"",
+    "test:login-neg": "cypress run --browser chrome --spec \"cypress/e2e/TC-LOGIN-002.cy.js\"",
+    "test:fasilitas": "cypress run --browser chrome --spec \"cypress/e2e/TC-FAS-001.cy.js\"",
+    "test:apache": "cypress run --browser chrome --config baseUrl=http://localhost/website-desa-company-profile"
+  },
+  "devDependencies": {
+    "cypress": "^15.4.0"
+  }
+}

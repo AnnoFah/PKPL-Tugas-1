@@ -135,14 +135,22 @@ if (isset($_GET['registered']) && $_GET['registered'] === '1') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun Admin - RW 7 Temas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/admin-style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/images/logo-rw7.png">
 </head>
 <body class="login-body">
 
     <div class="login-container">
-        <h2>Daftar Akun Admin</h2>
-        <p>RW 7 Temas</p>
+        <div class="login-brand-header">
+            <div class="login-brand-logo">
+                <img src="../assets/images/logo-rw7.png" alt="Logo RW 07" onerror="this.style.display='none'">
+            </div>
+            <h2>Daftar Akun Admin</h2>
+            <p>Registrasi Pengurus RW 07 Kelurahan Temas</p>
+        </div>
 
         <?php if ($success_message !== ''): ?>
             <div class="alert success"><?php echo htmlspecialchars($success_message); ?></div>
@@ -155,51 +163,57 @@ if (isset($_GET['registered']) && $_GET['registered'] === '1') {
         <form action="register.php" method="POST">
 
             <div class="form-group">
-                <label for="username">Username <span style="color:#e74c3c">*</span></label>
+                <label for="username">Username <span style="color:#ef4444">*</span></label>
                 <input type="text" id="username" name="username"
                        value="<?php echo htmlspecialchars($old['username'] ?? ''); ?>"
-                       minlength="4" maxlength="50" required>
+                       minlength="4" maxlength="50" placeholder="contoh: admin_temas" required>
                 <small>4–50 karakter; huruf kecil, angka, underscore</small>
             </div>
 
             <div class="form-group">
-                <label for="nama_lengkap">Nama Lengkap <span style="color:#e74c3c">*</span></label>
+                <label for="nama_lengkap">Nama Lengkap <span style="color:#ef4444">*</span></label>
                 <input type="text" id="nama_lengkap" name="nama_lengkap"
                        value="<?php echo htmlspecialchars($old['nama_lengkap'] ?? ''); ?>"
-                       maxlength="100" required>
+                       maxlength="100" placeholder="Nama lengkap pengurus" required>
             </div>
 
             <div class="form-group">
-                <label for="password">Password <span style="color:#e74c3c">*</span></label>
-                <input type="password" id="password" name="password" minlength="8" required>
+                <label for="password">Password <span style="color:#ef4444">*</span></label>
+                <input type="password" id="password" name="password" minlength="8" placeholder="Minimal 8 karakter" required>
                 <small>Minimal 8 karakter</small>
             </div>
 
             <div class="form-group">
-                <label for="konfirmasi_password">Konfirmasi Password <span style="color:#e74c3c">*</span></label>
-                <input type="password" id="konfirmasi_password" name="konfirmasi_password" minlength="8" required>
+                <label for="konfirmasi_password">Konfirmasi Password <span style="color:#ef4444">*</span></label>
+                <input type="password" id="konfirmasi_password" name="konfirmasi_password" minlength="8" placeholder="Ulangi password" required>
             </div>
 
             <div class="form-group">
-                <label for="email">Email <span style="color:#888">(opsional)</span></label>
+                <label for="email">Email <span style="color:#64748b">(opsional)</span></label>
                 <input type="email" id="email" name="email"
                        value="<?php echo htmlspecialchars($old['email'] ?? ''); ?>"
-                       maxlength="100">
+                       maxlength="100" placeholder="alamat@email.com">
             </div>
 
             <?php if (REGISTER_INVITE_CODE !== ''): ?>
             <div class="form-group">
-                <label for="invite_code">Kode Undangan <span style="color:#e74c3c">*</span></label>
-                <input type="text" id="invite_code" name="invite_code" required>
+                <label for="invite_code">Kode Undangan <span style="color:#ef4444">*</span></label>
+                <input type="text" id="invite_code" name="invite_code" placeholder="Masukkan kode undangan pengurus" required>
             </div>
             <?php endif; ?>
 
-            <button type="submit" class="btn">Daftar</button>
+            <button type="submit" class="btn">Daftar Akun Admin</button>
         </form>
 
-        <p style="margin-top:1rem;text-align:center;">
-            Sudah punya akun? <a href="index.php">Login di sini</a>
+        <p style="margin-top:1.5rem;text-align:center;font-size:0.88rem;color:var(--text-muted);">
+            Sudah punya akun? <a href="index.php" style="font-weight:600;color:var(--primary-600);">Login di sini</a>
         </p>
+
+        <div style="margin-top: 1.2rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <a href="../index.php" style="font-size: 0.84rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.3rem;">
+                &larr; Kembali ke Website Utama RW 07
+            </a>
+        </div>
     </div>
 
 </body>

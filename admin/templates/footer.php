@@ -1,6 +1,9 @@
-<footer class="admin-footer">
-            <div class="container-fluid">
-                <p>&copy; <?php echo date('Y'); ?> Panel Admin RW 7 Temas. All Rights Reserved.</p>
+        <footer class="admin-footer">
+            <div class="footer-container">
+                <p>&copy; <?php echo date('Y'); ?> <strong>Panel Admin RW 07 Kelurahan Temas</strong> &bull; Komunitas Bersih, Berbudaya, dan Berdaya Kota Batu</p>
+                <div class="footer-badges">
+                    <span class="system-status-pill">● Sistem Berjalan Normal</span>
+                </div>
             </div>
         </footer>
 

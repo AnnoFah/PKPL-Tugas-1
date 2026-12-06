@@ -67,6 +67,8 @@ function validate_umkm_form(array $data, ?array $file = null): array {
         } elseif ($kontak !== '' && mb_strlen($kontak, 'UTF-8') > 20) {
             // TC-EP-08 & TC-BVA-05..08: Batas maksimal 20 karakter
             $error = "Kontak maksimal 20 karakter.";
+        } elseif ($kontak !== '' && !preg_match('/^[0-9]+$/', $kontak)) {
+            $error = "Nomor kontak hanya boleh berisi angka.";
         } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             // TC-EP-09: Validasi format email
             $error = "Format email tidak valid.";

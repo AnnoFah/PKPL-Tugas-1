@@ -130,6 +130,13 @@ class UmkmValidatorTest extends TestCase {
                 false,
                 'Kontak maksimal 20 karakter.'
             ],
+            'TC-EP-13 (kontak non-digit)' => [
+                'TC-EP-13',
+                array_merge($validBase, ['kontak' => '0812-abcd-efgh']),
+                $validFile,
+                false,
+                'Nomor kontak hanya boleh berisi angka.'
+            ],
             'TC-EP-09 (email budi@)' => [
                 'TC-EP-09',
                 array_merge($validBase, ['email' => 'budi@']),
